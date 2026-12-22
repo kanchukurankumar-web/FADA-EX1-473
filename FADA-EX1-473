@@ -1,0 +1,107 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "9cb91ac7-1749-43bf-9896-eec6c53f4380",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "STUDENT MARKS REPORT - KIRAN\n",
+      "--------------------------------------------------\n",
+      "KIRAN      Total: 263 Grade: B\n",
+      "VARSHA     Total: 215 Grade: C\n",
+      "NIKKI      Total: 276 Grade: A\n",
+      "MINNU      Total: 173 Grade: D\n",
+      "--------------------------------------------------\n",
+      "Supplementary data loaded: Leanne Graham\n",
+      "Saved combined JSON file: combined_results.json\n"
+     ]
+    }
+   ],
+   "source": [
+    "import csv, json\n",
+    "import urllib.request\n",
+    "\n",
+    "# 1. students.csv create\n",
+    "with open(\"students.csv\", \"w\", newline=\"\") as file:\n",
+    "    writer = csv.writer(file)\n",
+    "    writer.writerow([\"Name\", \"Math\", \"Science\", \"English\"])\n",
+    "    writer.writerow([\"KIRAN\", 85, 90, 88])\n",
+    "    writer.writerow([\"VARSHA\", 72, 68, 75])\n",
+    "    writer.writerow([\"NIKKI\", 95, 92, 89])\n",
+    "    writer.writerow([\"MINNU\", 55, 60, 58])\n",
+    "\n",
+    "def get_grade(total):\n",
+    "    avg = total / 3\n",
+    "    if avg >= 90:\n",
+    "        return \"A\"\n",
+    "    elif avg >= 75:\n",
+    "        return \"B\"\n",
+    "    elif avg >= 60:\n",
+    "        return \"C\"\n",
+    "    else:\n",
+    "        return \"D\"\n",
+    "\n",
+    "# 2. CSV read + Report print - idi miss aindi anduke output veru ga vachindi\n",
+    "students = []\n",
+    "print(\"STUDENT MARKS REPORT - KIRAN\")\n",
+    "print(\"-\" * 50)\n",
+    "with open(\"students.csv\", \"r\") as file:\n",
+    "    reader = csv.DictReader(file)\n",
+    "    for row in reader:\n",
+    "        total = int(row[\"Math\"]) + int(row[\"Science\"]) + int(row[\"English\"])\n",
+    "        grade = get_grade(total)\n",
+    "        print(f\"{row['Name']:<10} Total: {total} Grade: {grade}\")\n",
+    "        students.append({\"name\": row[\"Name\"], \"total\": total, \"grade\": grade})\n",
+    "print(\"-\" * 50)\n",
+    "\n",
+    "# 3. API + JSON save\n",
+    "try:\n",
+    "    with urllib.request.urlopen(\"https://jsonplaceholder.typicode.com/users/1\", timeout=10) as res:\n",
+    "        api_data = json.loads(res.read().decode())\n",
+    "        supplementary = {\"user\": api_data[\"name\"], \"email\": api_data[\"email\"], \"city\": api_data[\"address\"][\"city\"]}\n",
+    "except Exception as e:\n",
+    "    supplementary = {\"error\": str(e)}\n",
+    "\n",
+    "print(f\"Supplementary data loaded: {supplementary.get('user', 'Malla Reddy College vishwavidyapeeth')}\")\n",
+    "result = {\"students\": students, \"supplementary_data\": supplementary}\n",
+    "with open(\"combined_results.json\", \"w\") as out:\n",
+    "    json.dump(result, out, indent=4)\n",
+    "print(\"Saved combined JSON file: combined_results.json\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "dba3fb61-beb0-412b-a8f9-ad35c7a83fe5",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.14.3"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
